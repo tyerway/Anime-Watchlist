@@ -189,3 +189,9 @@ Buka baris itu di Notion. Cara paling mudah: isi **Steam ID** (angka di alamat t
 4. File yang harus ada di repo: `koleksi.html`, `koleksi.js`, `koleksi.css`, `app.js`, folder `scripts/` (`koleksi-sync.mjs`, `koleksi-judul.mjs`, `package.json`), `.github/workflows/koleksi-game.yml`, dan `data/List Game.xlsx`.
 
 Tanpa GitHub (dari komputer): `node scripts/koleksi-sync.mjs "List Game.xlsx"` dengan `NOTION_TOKEN` dan `KOLEKSI_DATABASE_ID` di environment.
+
+## Urutan beranda
+
+- Beranda terbuka di filter **Anime**. Rak di bawah poster (Sedang Ditonton, Segera tayang, Baru ditambahkan, Rencana) mengikuti filter yang dipilih; pilih **Semua** atau **Game** untuk melihat yang lain. Rak "Selesai" tidak tampil di beranda, tapi tetap ada di halaman Daftar.
+- "Sedang Ditonton" diurutkan dari yang terakhir ditambah episodenya. Waktunya disimpan di kolom Notion `Terakhir Ditonton` setiap kali tombol +1 episode dipakai. Judul yang belum pernah diubah lewat situs berada di bawah sampai kamu menambah episodenya.
+- Perubahan ini perlu `worker.js` terbaru di Cloudflare (Deploy), kalau tidak, urutan tidak ikut berubah.
