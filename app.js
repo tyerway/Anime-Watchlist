@@ -342,8 +342,8 @@
         bagian.push(h('section', { class: 'wrap shelf' },
           h('div', { class: 'shelf-head' },
             h('h2', {}, STATUS.ditonton, h('small', { text: String(nonton.length) })),
-            nonton.length > 4 ? h('a', { href: 'daftar.html?status=ditonton' + qJenis(), text: 'Lihat semua' }) : null),
-          h('div', { class: 'cards' }, nonton.slice(0, 4).map(card))));
+            nonton.length > 6 ? h('a', { href: 'daftar.html?status=ditonton' + qJenis(), text: 'Lihat semua' }) : null),
+          h('div', { class: 'cards' }, nonton.slice(0, 6).map(card))));
       }
 
       // 2. Segera tayang
@@ -426,7 +426,8 @@
     const sortSel = h('select', { 'aria-label': 'Urutkan', onchange: (e) => { state.sort = e.target.value; draw(); } },
       h('option', { value: 'judul', text: 'Judul A-Z' }),
       h('option', { value: 'rating', text: 'Rating tertinggi' }),
-      h('option', { value: 'progres', text: 'Progres terbanyak' }));
+      h('option', { value: 'progres', text: 'Progres terbanyak' }),
+      h('option', { value: 'terakhir', text: 'Terakhir ditonton' }));
 
     function draw() {
       const r = all.filter((a) =>
@@ -436,6 +437,7 @@
         a.judul.toLowerCase().includes(state.q.toLowerCase()));
       if (state.sort === 'judul') r.sort((a, b) => a.judul.localeCompare(b.judul));
       if (state.sort === 'rating') r.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+      if (state.sort === 'terakhir') r.sort((a, b) => (Date.parse(b.terakhir) || 0) - (Date.parse(a.terakhir) || 0) || a.judul.localeCompare(b.judul));
       if (state.sort === 'progres') r.sort((a, b) => (b.total ? b.ep / b.total : 0) - (a.total ? a.ep / a.total : 0));
       out.replaceChildren(...r.map(card));
       empty.hidden = r.length > 0;
