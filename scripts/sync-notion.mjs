@@ -52,6 +52,7 @@ export function mapPage(page, usedIds = new Set()) {
     mal: p['Tautan MAL']?.url ?? null,
     rilis: p['Rilis Berikutnya']?.date?.start ?? null,
     infoRilis: plain(p['Info Rilis']?.rich_text) || null,
+    terakhir: p['Terakhir Ditonton']?.date?.start ?? null,
     // Hanya cover berupa link (external). File yang diunggah ke Notion alamatnya kedaluwarsa dalam 1 jam.
     cover: coverType === 'external' ? page.cover.external.url : null,
     _coverSkipped: coverType === 'file',
