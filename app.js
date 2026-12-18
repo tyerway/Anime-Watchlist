@@ -226,7 +226,8 @@
           : 'Belum ada judul. Tambahkan judul baru di database Notion, lalu tunggu sinkronisasi berikutnya.' })));
       return;
     }
-    let filter = 'semua';
+    let filter = all.some((a) => a.jenis === 'anime') ? 'anime' : 'semua';
+    let chipKlik = () => {};
     let pertama = true;
     let urut = [];
     let idx = 0;
@@ -237,8 +238,8 @@
     const chipEls = {};
     const bar = h('div', { class: 'wrap wall-bar' },
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Filter jenis' },
-        ['semua', ...Object.keys(JENIS_PENDEK)].filter((k) => k === 'semua' || hitung[k]).map((k) => {
-          chipEls[k] = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(k === filter), onclick: () => { filter = k; susun(); } },
+        ['anime', 'semua', 'film', 'serial', 'game'].filter((k) => k === 'semua' || hitung[k]).map((k) => {
+          chipEls[k] = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(k === filter), onclick: () => { filter = k; susun(); chipKlik(); } },
             (k === 'semua' ? 'Semua' : JENIS_PENDEK[k]) + ' ', h('small', { text: String(hitung[k]) }));
           return chipEls[k];
         })),
@@ -321,48 +322,74 @@
     app.append(bar, h('div', { class: 'wrap deck-wrap' }, deck, prevBtn, nextBtn, hitungEl), cap);
     susun();
 
-    // --- baru ditambahkan (urutan database = urutan ditambahkan) ---
-    const baru = all.slice(-10).reverse();
-    app.append(h('section', { class: 'wrap shelf' },
-      h('div', { class: 'shelf-head' }, h('h2', {}, 'Baru ditambahkan'), h('a', { href: 'daftar.html', text: 'Lihat semua' })),
-      h('div', { class: 'strip' }, baru.map((a) =>
-        h('a', { class: 'mini', href: link(a) },
-          poster(a),
-          h('b', { text: a.judul }),
-          h('span', { text: `${JENIS_PENDEK[a.jenis] || 'Anime'} · ${statusLabel(a.status, a.jenis)}` }))))));
+    // --- rak di bawah deretan poster: mengikuti filter jenis (bawaan Anime) ---
+    const rak = h('div', { class: 'shelves' });
+    app.append(rak);
+    const bln = new Intl.DateTimeFormat('id-ID', { month: 'short', timeZone: 'Asia/Jakarta' });
+    const tgl = new Intl.DateTimeFormat('id-ID', { day: 'numeric', timeZone: 'Asia/Jakarta' });
+    const jamF = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
+    const qJenis = () => (filter === 'semua' ? '' : '&jenis=' + filter);
 
-    // --- segera tayang ---
-    const hariIni = hariWib(new Date());
-    const segera = all.map((a) => ({ a, r: rilisDate(a) })).filter((x) => x.r).sort((x, y) => x.r.d - y.r.d).slice(0, 6);
-    if (segera.length) {
-      const bln = new Intl.DateTimeFormat('id-ID', { month: 'short', timeZone: 'Asia/Jakarta' });
-      const tgl = new Intl.DateTimeFormat('id-ID', { day: 'numeric', timeZone: 'Asia/Jakarta' });
-      const jamF = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
-      app.append(h('section', { class: 'wrap shelf' },
-        h('div', { class: 'shelf-head' }, h('h2', {}, 'Segera tayang')),
-        h('ul', { class: 'agenda' }, segera.map(({ a, r }) => {
-          const sel = hariWib(r.d) - hariIni;
-          const kapan = sel <= 0 ? 'Hari ini' : sel === 1 ? 'Besok' : `${sel} hari lagi`;
-          return h('li', {}, h('a', { href: link(a) },
-            h('div', { class: 'ag-date' }, h('b', { text: tgl.format(r.d) }), h('span', { text: bln.format(r.d) })),
-            h('div', { class: 'ag-poster' }, poster(a)),
-            h('div', { class: 'ag-body' },
-              h('strong', { text: a.judul }),
-              h('span', { text: [JENIS_PENDEK[a.jenis] || 'Anime', a.infoRilis].filter(Boolean).join(' · ') })),
-            h('div', { class: 'ag-when' }, kapan, r.jam ? h('small', { text: jamF.format(r.d).replace('.', ':') + ' WIB' }) : null)));
-        }))));
-    }
+    function isiRak() {
+      const dalam = filter === 'semua' ? all : all.filter((a) => a.jenis === filter);
+      const bagian = [];
 
-    // --- rak per status ---
-    for (const st of ['ditonton', 'rencana', 'selesai']) {
-      const list = all.filter((a) => a.status === st);
-      if (!list.length) continue;
-      app.append(h('section', { class: 'wrap shelf' },
-        h('div', { class: 'shelf-head' },
-          h('h2', {}, STATUS[st], h('small', { text: String(list.length) })),
-          list.length > 4 ? h('a', { href: 'daftar.html?status=' + st, text: 'Lihat semua' }) : null),
-        h('div', { class: 'cards' }, list.slice(0, 4).map(card))));
+      // 1. Sedang ditonton: yang terakhir ditambah episodenya paling atas. Tanpa catatan waktu = di bawah, urutan database.
+      const nonton = dalam.filter((a) => a.status === 'ditonton')
+        .map((a, i) => ({ a, t: a.terakhir ? Date.parse(a.terakhir) || 0 : 0, i }))
+        .sort((x, y) => y.t - x.t || y.i - x.i).map((x) => x.a);
+      if (nonton.length) {
+        bagian.push(h('section', { class: 'wrap shelf' },
+          h('div', { class: 'shelf-head' },
+            h('h2', {}, STATUS.ditonton, h('small', { text: String(nonton.length) })),
+            nonton.length > 4 ? h('a', { href: 'daftar.html?status=ditonton' + qJenis(), text: 'Lihat semua' }) : null),
+          h('div', { class: 'cards' }, nonton.slice(0, 4).map(card))));
+      }
+
+      // 2. Segera tayang
+      const hariIni = hariWib(new Date());
+      const segera = dalam.map((a) => ({ a, r: rilisDate(a) })).filter((x) => x.r).sort((x, y) => x.r.d - y.r.d).slice(0, 6);
+      if (segera.length) {
+        bagian.push(h('section', { class: 'wrap shelf' },
+          h('div', { class: 'shelf-head' }, h('h2', {}, 'Segera tayang')),
+          h('ul', { class: 'agenda' }, segera.map(({ a, r }) => {
+            const sel = hariWib(r.d) - hariIni;
+            const kapan = sel <= 0 ? 'Hari ini' : sel === 1 ? 'Besok' : `${sel} hari lagi`;
+            return h('li', {}, h('a', { href: link(a) },
+              h('div', { class: 'ag-date' }, h('b', { text: tgl.format(r.d) }), h('span', { text: bln.format(r.d) })),
+              h('div', { class: 'ag-poster' }, poster(a)),
+              h('div', { class: 'ag-body' },
+                h('strong', { text: a.judul }),
+                h('span', { text: [JENIS_PENDEK[a.jenis] || 'Anime', a.infoRilis].filter(Boolean).join(' · ') })),
+              h('div', { class: 'ag-when' }, kapan, r.jam ? h('small', { text: jamF.format(r.d).replace('.', ':') + ' WIB' }) : null)));
+          }))));
+      }
+
+      // 3. Baru ditambahkan (urutan database = urutan ditambahkan)
+      const baru = dalam.slice(-10).reverse();
+      if (baru.length) {
+        bagian.push(h('section', { class: 'wrap shelf' },
+          h('div', { class: 'shelf-head' }, h('h2', {}, 'Baru ditambahkan'), h('a', { href: 'daftar.html' + (filter === 'semua' ? '' : '?jenis=' + filter), text: 'Lihat semua' })),
+          h('div', { class: 'strip' }, baru.map((a) =>
+            h('a', { class: 'mini', href: link(a) },
+              poster(a),
+              h('b', { text: a.judul }),
+              h('span', { text: `${JENIS_PENDEK[a.jenis] || 'Anime'} · ${statusLabel(a.status, a.jenis)}` }))))));
+      }
+
+      // 4. Rencana. Rak "Selesai" sengaja tidak ditampilkan di beranda (tetap ada di halaman Daftar).
+      const rencana = dalam.filter((a) => a.status === 'rencana');
+      if (rencana.length) {
+        bagian.push(h('section', { class: 'wrap shelf' },
+          h('div', { class: 'shelf-head' },
+            h('h2', {}, STATUS.rencana, h('small', { text: String(rencana.length) })),
+            rencana.length > 4 ? h('a', { href: 'daftar.html?status=rencana' + qJenis(), text: 'Lihat semua' }) : null),
+          h('div', { class: 'cards' }, rencana.slice(0, 4).map(card))));
+      }
+      rak.replaceChildren(...bagian);
     }
+    chipKlik = () => isiRak();
+    isiRak();
   }
 
   // ---------- Daftar ----------
