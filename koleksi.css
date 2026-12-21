@@ -23,13 +23,13 @@
 .k-meta b { font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .k-meta span.k-sub1 { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-hds { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-.k-hd { display: inline-block; font-size: .7rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: #c9d0e8; margin: 0; }
+.k-hd { display: inline-block; font-size: .7rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--text-3); margin: 0; }
 .k-more { display: block; margin: 8px auto 40px; }
 .k-empty { padding: 50px 0; text-align: center; color: var(--muted); }
 .k-gate { max-width: 420px; margin: 60px auto; padding: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 12px; }
 .k-gate h1 { margin: 0; font-size: 1.4rem; }
 .k-gate label.k-ingat { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .9rem; }
-.k-gate .k-err, .k-err { color: #ff9aa8; font-size: .9rem; min-height: 1.2em; margin: 0; }
+.k-gate .k-err, .k-err { color: var(--err); font-size: .9rem; min-height: 1.2em; margin: 0; }
 .k-btn { font: inherit; font-size: .95rem; padding: 9px 18px; border-radius: 8px; border: 1px solid var(--k-aksen); background: var(--k-aksen); color: var(--k-aksen-teks); font-weight: 700; cursor: pointer; }
 .k-btn.quiet { background: none; color: var(--text); border-color: var(--line); font-weight: 500; }
 .k-btn:hover { filter: brightness(1.08); }
@@ -48,7 +48,7 @@ dialog.k-dlg::backdrop { background: rgba(5, 8, 15, .78); }
 .k-tabs button { font: inherit; font-size: .88rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 9px 16px; border: 0; border-radius: 7px; background: var(--panel-2); color: var(--muted); cursor: pointer; }
 .k-tabs button[aria-selected="true"] { background: var(--k-aksen); color: var(--k-aksen-teks); }
 .k-panel { padding: 18px 4px 0; }
-.k-teks p { margin: 0 0 14px; font: 1.02rem/1.7 var(--serif, Georgia, serif); color: #d6dbee; white-space: pre-line; }
+.k-teks p { margin: 0 0 14px; font: 1.02rem/1.7 var(--serif, Georgia, serif); color: var(--text-2); white-space: pre-line; }
 .k-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .k-shot { padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--ink); cursor: zoom-in; aspect-ratio: 16 / 9; }
 .k-shot:hover, .k-shot:focus-visible { border-color: var(--k-aksen); }
@@ -61,7 +61,7 @@ dialog.k-dlg::backdrop { background: rgba(5, 8, 15, .78); }
 .k-viewer[hidden] { display: none; }
 .k-viewer img { max-width: min(96vw, 1500px); max-height: 88vh; object-fit: contain; border-radius: 6px; }
 .k-vcount { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: .9rem; }
-.k-vbtn { position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: rgba(16, 20, 31, .85); color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.k-vbtn { position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: rgba(16, 20, 31, .85); color: #eaedf7; font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .k-vbtn:hover { border-color: var(--k-aksen); } .k-vprev { left: 14px; top: 50%; } .k-vnext { right: 14px; top: 50%; } .k-vclose { top: 14px; right: 14px; font-size: 1.1rem; }
 /* Gambar lanskap mengisi penuh area cover kartu (tepi kiri dan kanan terpotong); jendela detail tidak terpengaruh. */
 .k-cover.lanskap img { object-fit: cover; object-position: center; }
@@ -71,4 +71,4 @@ dialog.k-dlg::backdrop { background: rgba(5, 8, 15, .78); }
   .k-post { padding: 16px 14px 22px; } .k-post h2 { padding-right: 0; margin-top: 30px; } .k-info2, .k-spek { grid-template-columns: 1fr; gap: 0 0; } .k-info2 dd { margin-bottom: 6px; } .k-shots { grid-template-columns: 1fr 1fr; } .k-tabs button { flex: 1 1 auto; padding: 9px 10px; font-size: .78rem; }
 }
 
-.k-hd.k-tag { border-color: #a78bfa; color: #ddd6fe; background: rgba(167,139,250,.14); }
+.k-hd.k-tag { border-color: var(--tag-bd); color: var(--tag-fg); background: var(--tag-bg); }

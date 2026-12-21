@@ -195,3 +195,9 @@ Tanpa GitHub (dari komputer): `node scripts/koleksi-sync.mjs "List Game.xlsx"` d
 - Beranda terbuka di filter **Anime**. Rak di bawah poster (Sedang Ditonton, Segera tayang, Baru ditambahkan, Rencana) mengikuti filter yang dipilih; pilih **Semua** atau **Game** untuk melihat yang lain. Rak "Selesai" tidak tampil di beranda, tapi tetap ada di halaman Daftar.
 - "Sedang Ditonton" diurutkan dari yang terakhir ditambah episodenya. Waktunya disimpan di kolom Notion `Terakhir Ditonton` setiap kali tombol +1 episode dipakai. Judul yang belum pernah diubah lewat situs berada di bawah sampai kamu menambah episodenya.
 - Perubahan ini perlu `worker.js` terbaru di Cloudflare (Deploy), kalau tidak, urutan tidak ikut berubah.
+
+## Tampilan: mode terang/gelap dan warna aksen
+
+Tombol bulat setengah-gelap di pojok kanan atas header membuka panel **Tampilan**: mode Terang, Gelap, atau Sistem (mengikuti perangkat), dan 6 warna aksen (Turquoise, Biru, Hijau, Ungu, Koral, Pink). Pilihan tersimpan di peramban masing-masing perangkat, jadi di HP dan laptop bisa berbeda. Bawaan: Gelap dengan aksen Turquoise.
+
+File terkait: `tema.js` (logika dan panel), `style.css` (warna mode terang), dan baris `<script src="tema.js">` di semua halaman `.html`. Kalau menambah halaman baru, pasang baris yang sama di `<head>`.
