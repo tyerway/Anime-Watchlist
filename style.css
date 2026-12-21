@@ -192,7 +192,7 @@ button.tick:disabled { cursor: progress; opacity: .6; }
 .deck-card .poster { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
 .deck-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--jc, var(--sakura)); z-index: 1; }
 .tile-live { position: absolute; top: 9px; right: 9px; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: var(--sakura); box-shadow: 0 0 0 2px var(--veil); }
-.j-anime { --jc: #ff7ea8; } .j-film { --jc: #72d6ff; } .j-serial { --jc: #b6f08a; } .j-game { --jc: #ffc66e; }
+.j-anime, .j-film, .j-serial, .j-game { --jc: var(--aksen); } /* semua jenis mengikuti warna aksen; jenis dibedakan lewat chip filter */
 .deck.reveal .deck-card { animation: deal .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--a) * 90ms); }
 @keyframes deal { from { opacity: 0; transform: translateX(0) translateY(40px) rotate(0) scale(.8); } }
 
