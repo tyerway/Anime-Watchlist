@@ -216,6 +216,40 @@
   const hariWib = (d) => Math.floor((d.getTime() + 7 * 3600e3) / 86400e3);
   const link = (a) => 'anime.html?id=' + encodeURIComponent(a.id);
 
+  // ---------- Rak "mendatang" (anime, film, drama, game) ----------
+  const MENDATANG_JUDUL = { anime: 'Anime mendatang', film: 'Film mendatang', serial: 'Drama mendatang', game: 'Game mendatang' };
+  const MENDATANG_SUMBER = { anime: 'AniList', film: 'TMDB', serial: 'TMDB', game: 'RAWG' };
+  function dataMendatang(jenis) {
+    const lain = window.MENDATANG_LAIN || {};
+    if (jenis === 'anime') return (window.MENDATANG || {}).anime || [];
+    return { film: lain.film, serial: lain.drama, game: lain.game }[jenis] || [];
+  }
+  const tglMendatang = (t) => {
+    const hari = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const bulan = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return t.length > 7 ? hari.format(new Date(t + 'T00:00:00Z')) : bulan.format(new Date(t + '-01T00:00:00Z'));
+  };
+  const infoMendatang = (x) => (x.info !== undefined ? x.info || '' : [x.format, x.studio].filter(Boolean).join(' \u00b7 '));
+  function kartuMendatang(x, sudahAda) {
+    return h('a', { class: 'mini', href: x.url, target: '_blank', rel: 'noopener noreferrer' },
+      poster({ judul: x.judul, cover: x.cover }),
+      h('b', { text: x.judul }),
+      h('span', { text: tglMendatang(x.tanggal) }),
+      h('span', { text: infoMendatang(x) }),
+      sudahAda ? h('span', { class: 'di-list', text: 'Sudah di watchlist' }) : null);
+  }
+  function rakMendatang(jenis, all, batas = 20) {
+    const sudah = new Set(all.map((a) => a.judul.toLowerCase()));
+    const daftar = dataMendatang(jenis).filter((x) => !sudah.has(String(x.judul).toLowerCase()));
+    if (!daftar.length) return null;
+    return h('section', { class: 'wrap shelf' },
+      h('div', { class: 'shelf-head' },
+        h('h2', {}, MENDATANG_JUDUL[jenis], h('small', { text: String(daftar.length) })),
+        h('a', { href: 'mendatang.html' + (jenis === 'anime' ? '' : '?jenis=' + jenis), text: 'Lihat semua' })),
+      h('div', { class: 'strip' }, daftar.slice(0, batas).map((x) => kartuMendatang(x, false))),
+      h('p', { class: 'atribusi', text: 'Sumber: ' + MENDATANG_SUMBER[jenis] }));
+  }
+
   function home() {
     const app = $('#app');
     const all = items();
@@ -389,21 +423,8 @@
       // 5. Anime mendatang dan berita (dari mendatang.js, diperbarui otomatis). Hanya untuk filter Anime/Semua.
       const md = window.MENDATANG || {};
       if (filter === 'anime' || filter === 'semua') {
-        const bulanF = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-        const bulanSaja = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-        const tglLabel = (t) => (t.length > 7 ? bulanF.format(new Date(t + 'T00:00:00Z')) : bulanSaja.format(new Date(t + '-01T00:00:00Z')));
-        const sudah = new Set(all.map((a) => a.judul.toLowerCase()));
-        const depan = (md.anime || []).filter((x) => !sudah.has(String(x.judul).toLowerCase()));
-        if (depan.length) {
-          bagian.push(h('section', { class: 'wrap shelf' },
-            h('div', { class: 'shelf-head' }, h('h2', {}, 'Anime mendatang', h('small', { text: String(depan.length) })), h('a', { href: 'mendatang.html', text: 'Lihat semua' })),
-            h('div', { class: 'strip' }, depan.slice(0, 20).map((x) =>
-              h('a', { class: 'mini', href: x.url, target: '_blank', rel: 'noopener noreferrer' },
-                poster({ judul: x.judul, cover: x.cover }),
-                h('b', { text: x.judul }),
-                h('span', { text: tglLabel(x.tanggal) }),
-                h('span', { text: [x.format, x.studio].filter(Boolean).join(' · ') }))))));
-        }
+        const rakDepan = rakMendatang('anime', all);
+        if (rakDepan) bagian.push(rakDepan);
         const kabar = (md.berita || []).slice(0, 8);
         if (kabar.length) {
           const tglBerita = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' });
@@ -480,6 +501,10 @@
           h('div', { class: 'filter-row' }, chips),
           h('div', { class: 'filter-row' }, search, genreSel, asalSel, sortSel)),
         count, out, empty));
+    if (jenis === 'film' || jenis === 'serial' || jenis === 'game') {
+      const rak = rakMendatang(jenis, everything.filter((a) => a.jenis === jenis));
+      if (rak) app.append(rak);
+    }
     draw();
   }
 
@@ -882,39 +907,37 @@
         h('details', { class: 'panel' }, h('summary', { text: 'Tidak ketemu? Tambah manual' }), manual)));
   }
 
-  // ---------- Anime mendatang (daftar lengkap) ----------
+  // ---------- Daftar lengkap yang akan datang (anime, film, drama, game) ----------
   function upcoming() {
     const app = $('#app');
-    document.title = 'Anime mendatang | Watchlist';
-    const md = window.MENDATANG || {};
-    const semua = md.anime || [];
-    const punya = new Set(items().map((a) => a.judul.toLowerCase()));
+    const p = new URLSearchParams(location.search).get('jenis');
+    const jenis = MENDATANG_JUDUL[p] ? p : 'anime';
+    const judulHalaman = MENDATANG_JUDUL[jenis];
+    document.title = judulHalaman + ' | Watchlist';
+    const semua = dataMendatang(jenis);
+    const punya = new Set(items().filter((a) => a.jenis === jenis).map((a) => a.judul.toLowerCase()));
     const bulanF = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-    const hariF = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-    const tglLabel = (t) => (t.length > 7 ? hariF.format(new Date(t + 'T00:00:00Z')) : 'Tanggal belum pasti');
     const q = h('input', { type: 'search', placeholder: 'Cari judul', 'aria-label': 'Cari judul' });
     const out = h('div');
     const info = h('p', { class: 'empty' });
-    app.append(h('section', { class: 'wrap page-head' }, h('h1', { text: 'Anime mendatang' })),
+    const catatan = jenis === 'film' || jenis === 'serial'
+      ? 'Data dari TMDB. Situs ini memakai API TMDB tetapi tidak didukung atau disertifikasi oleh TMDB.'
+      : jenis === 'game' ? 'Data game dari RAWG (rawg.io).' : 'Data dari AniList.';
+    app.append(h('section', { class: 'wrap page-head' }, h('h1', { text: judulHalaman })),
       h('section', { class: 'wrap' },
         h('div', { class: 'filters' }, h('div', { class: 'filter-row' }, q)),
-        h('div', { class: 'shelf-head' }, info, h('span', { class: 'sumber', text: 'Sumber: AniList' })),
-        out));
+        h('div', { class: 'shelf-head' }, info),
+        out,
+        h('p', { class: 'atribusi', text: catatan })));
     function gambar() {
       const kata = q.value.trim().toLowerCase();
       const cocok = semua.filter((x) => !kata || x.judul.toLowerCase().includes(kata));
       const grup = new Map();
       for (const x of cocok) { const k = x.tanggal.slice(0, 7); if (!grup.has(k)) grup.set(k, []); grup.get(k).push(x); }
-      info.textContent = semua.length ? `${cocok.length} dari ${semua.length} judul` : 'Daftar belum terisi. Jalankan workflow "Anime mendatang dan berita" di GitHub Actions.';
+      info.textContent = semua.length ? `${cocok.length} dari ${semua.length} judul` : 'Daftar belum terisi. Jalankan workflow "Anime mendatang dan berita" di GitHub Actions (pastikan secret TMDB_API_KEY dan RAWG_API_KEY terisi untuk film, drama, dan game).';
       out.replaceChildren(...[...grup].map(([k, daftar]) => h('section', { class: 'bulan' },
         h('h2', { text: bulanF.format(new Date(k + '-01T00:00:00Z')) }),
-        h('div', { class: 'grid-md' }, daftar.map((x) =>
-          h('a', { class: 'mini', href: x.url, target: '_blank', rel: 'noopener noreferrer' },
-            poster({ judul: x.judul, cover: x.cover }),
-            h('b', { text: x.judul }),
-            h('span', { text: tglLabel(x.tanggal) }),
-            h('span', { text: [x.format, x.studio].filter(Boolean).join(' · ') }),
-            punya.has(x.judul.toLowerCase()) ? h('span', { class: 'di-list', text: 'Sudah di watchlist' }) : null))))));
+        h('div', { class: 'grid-md' }, daftar.map((x) => kartuMendatang(x, punya.has(x.judul.toLowerCase())))))));
     }
     q.addEventListener('input', gambar);
     gambar();

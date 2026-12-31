@@ -308,3 +308,8 @@ button.tick:disabled { cursor: progress; opacity: .6; }
 .bulan { padding-bottom: 28px; }
 .bulan h2 { margin: 8px 0 14px; font-size: 1.25rem; letter-spacing: -.01em; text-transform: capitalize; }
 .mini .di-list { color: var(--aksen-link); font-weight: 600; }
+.atribusi { margin: 2px 0 0; color: var(--muted); font-size: .78rem; }
+/* Kartu "mendatang" sejajar: judul selalu setinggi 2 baris, keterangan satu baris */
+.mini b { min-height: 2.5em; }
+.mini span { min-height: 1.25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.strip { scroll-padding-left: 20px; }

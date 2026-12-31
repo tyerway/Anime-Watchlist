@@ -211,4 +211,12 @@ Datanya disimpan di `mendatang.js`, dibuat otomatis oleh workflow **Anime mendat
 1. Buka repo **Settings > Actions > General > Workflow permissions**, pilih **Read and write permissions**, lalu Save.
 2. Buka tab **Actions > Anime mendatang dan berita > Run workflow** untuk mengisi pertama kali. Setelah selesai, tunggu situs ter-deploy dan Ctrl+F5.
 
+### Film, drama, dan game mendatang
+
+Halaman **Film**, **Drama**, dan **Game** masing-masing punya rak "mendatang" di bawah daftarnya (20 terdekat, judul yang sudah ada di daftarmu disembunyikan), dan **Lihat semua** membuka daftar lengkap per bulan di `mendatang.html?jenis=film` (atau `serial`, `game`). Beranda tetap hanya menampilkan anime.
+
+- Film dan drama dari TMDB (drama: genre Drama berbahasa Korea, Jepang, atau Inggris, tanpa animasi), game dari RAWG (PC, PS4, PS5, Xbox, Switch; diurutkan menurut yang paling banyak ditambahkan pengguna RAWG). Jangkauan sekitar 8 bulan ke depan.
+- Memakai secret GitHub `TMDB_API_KEY` dan `RAWG_API_KEY`, yang sudah kamu pakai untuk workflow Jadwal rilis. Kalau salah satu kosong, bagian itu dilewati dan peringatannya muncul di log.
+- Datanya disimpan di `mendatang-lain.js` oleh workflow yang sama (**Anime mendatang dan berita**, tiap 6 jam).
+
 Kalau salah satu sumber sedang gagal, data lamanya dipertahankan. Kalau keduanya gagal, workflow ditandai merah di tab Actions.
