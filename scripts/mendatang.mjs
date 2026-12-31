@@ -8,7 +8,6 @@ import { pathToFileURL } from 'node:url';
 
 const UA = 'watchlist-mendatang/1.0 (situs pribadi)';
 const BERKAS = 'mendatang.js';
-const JUMLAH_ANIME = 16;
 const JUMLAH_BERITA = 10;
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -31,25 +30,38 @@ export function ubahAnime(m) {
   };
 }
 
-export async function ambilAnime(fetchFn = fetch, sekarang = new Date()) {
-  const dari = fuzzy(sekarang);
-  const sampai = fuzzy(new Date(sekarang.getTime() + 150 * 86400000));
-  const res = await fetchFn('https://graphql.anilist.co', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': UA },
-    body: JSON.stringify({
-      query: `query ($dari: FuzzyDateInt, $sampai: FuzzyDateInt) { Page(perPage: 50) {
-        media(type: ANIME, status: NOT_YET_RELEASED, countryOfOrigin: JP, isAdult: false, startDate_greater: $dari, startDate_lesser: $sampai, sort: POPULARITY_DESC) {
-          id siteUrl format genres title { romaji english native } coverImage { large } startDate { year month day } studios(isMain: true) { nodes { name } }
-        } } }`,
-      variables: { dari, sampai },
-    }),
-  });
-  if (!res.ok) throw new Error(`AniList membalas kode ${res.status}: ${(await res.text()).replace(/\s+/g, ' ').slice(0, 160)}`);
-  const media = (await res.json())?.data?.Page?.media || [];
-  return media.map(ubahAnime).filter(Boolean)
-    .sort((a, b) => a.tanggal.localeCompare(b.tanggal)) // yang paling dekat dulu; yang populer dipilih oleh query
-    .slice(0, JUMLAH_ANIME);
+const HALAMAN_MAKS = 8;     // 8 x 50 = sampai 400 judul
+const JENDELA_HARI = 240;   // sekitar 8 bulan ke depan
+const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function ambilAnime(fetchFn = fetch, sekarang = new Date(), jeda = 800) {
+  // "greater" bersifat ketat, jadi mulai dari kemarin supaya yang tayang hari ini ikut
+  const dari = fuzzy(new Date(sekarang.getTime() - 86400000));
+  const sampai = fuzzy(new Date(sekarang.getTime() + JENDELA_HARI * 86400000));
+  const semua = new Map();
+  for (let halaman = 1; halaman <= HALAMAN_MAKS; halaman++) {
+    if (halaman > 1) await tidur(jeda);
+    const res = await fetchFn('https://graphql.anilist.co', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': UA },
+      body: JSON.stringify({
+        query: `query ($dari: FuzzyDateInt, $sampai: FuzzyDateInt, $halaman: Int) { Page(page: $halaman, perPage: 50) {
+          pageInfo { hasNextPage }
+          media(type: ANIME, status: NOT_YET_RELEASED, countryOfOrigin: JP, isAdult: false, startDate_greater: $dari, startDate_lesser: $sampai, sort: START_DATE) {
+            id siteUrl format genres title { romaji english native } coverImage { large } startDate { year month day } studios(isMain: true) { nodes { name } }
+          } } }`,
+        variables: { dari, sampai, halaman },
+      }),
+    });
+    if (!res.ok) {
+      if (semua.size) break; // sebagian sudah didapat: pakai itu
+      throw new Error(`AniList membalas kode ${res.status}: ${(await res.text()).replace(/\s+/g, ' ').slice(0, 160)}`);
+    }
+    const page = (await res.json())?.data?.Page;
+    for (const x of (page?.media || []).map(ubahAnime).filter(Boolean)) semua.set(x.id, x);
+    if (!page?.pageInfo?.hasNextPage) break;
+  }
+  return [...semua.values()].sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.judul.localeCompare(b.judul));
 }
 
 const entitas = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'", '&#39;': "'", '&#x27;': "'", '&nbsp;': ' ' };
