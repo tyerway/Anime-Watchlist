@@ -386,6 +386,35 @@
             rencana.length > 4 ? h('a', { href: 'daftar.html?status=rencana' + qJenis(), text: 'Lihat semua' }) : null),
           h('div', { class: 'cards' }, rencana.slice(0, 4).map(card))));
       }
+      // 5. Anime mendatang dan berita (dari mendatang.js, diperbarui otomatis). Hanya untuk filter Anime/Semua.
+      const md = window.MENDATANG || {};
+      if (filter === 'anime' || filter === 'semua') {
+        const bulanF = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+        const bulanSaja = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        const tglLabel = (t) => (t.length > 7 ? bulanF.format(new Date(t + 'T00:00:00Z')) : bulanSaja.format(new Date(t + '-01T00:00:00Z')));
+        const sudah = new Set(all.map((a) => a.judul.toLowerCase()));
+        const depan = (md.anime || []).filter((x) => !sudah.has(String(x.judul).toLowerCase()));
+        if (depan.length) {
+          bagian.push(h('section', { class: 'wrap shelf' },
+            h('div', { class: 'shelf-head' }, h('h2', {}, 'Anime mendatang'), h('span', { class: 'sumber', text: 'Sumber: AniList' })),
+            h('div', { class: 'strip' }, depan.map((x) =>
+              h('a', { class: 'mini', href: x.url, target: '_blank', rel: 'noopener noreferrer' },
+                poster({ judul: x.judul, cover: x.cover }),
+                h('b', { text: x.judul }),
+                h('span', { text: tglLabel(x.tanggal) }),
+                h('span', { text: [x.format, x.studio].filter(Boolean).join(' · ') }))))));
+        }
+        const kabar = (md.berita || []).slice(0, 8);
+        if (kabar.length) {
+          const tglBerita = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' });
+          bagian.push(h('section', { class: 'wrap shelf' },
+            h('div', { class: 'shelf-head' }, h('h2', {}, 'Berita anime'), h('span', { class: 'sumber', text: 'Sumber: Anime News Network' })),
+            h('ul', { class: 'berita' }, kabar.map((x) =>
+              h('li', {}, h('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' },
+                h('span', { class: 'bt', text: x.judul }),
+                h('span', { class: 'bm', text: [tglBerita.format(new Date(x.tanggal)), x.kategori].filter(Boolean).join(' · ') })))))));
+        }
+      }
       rak.replaceChildren(...bagian);
     }
     chipKlik = () => isiRak();
