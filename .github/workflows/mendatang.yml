@@ -21,10 +21,25 @@ jobs:
         with:
           node-version: 20
       - name: Ambil anime mendatang (AniList) dan berita (Anime News Network)
+        id: anime
+        continue-on-error: true
         run: node scripts/mendatang.mjs
+      - name: Ambil film, drama (TMDB) dan game (RAWG) yang akan datang
+        id: lain
+        continue-on-error: true
+        run: node scripts/mendatang-lain.mjs
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          RAWG_API_KEY: ${{ secrets.RAWG_API_KEY }}
       - name: Simpan jika berubah
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add mendatang.js
+          git add mendatang.js mendatang-lain.js
           if git diff --cached --quiet; then echo "Tidak ada perubahan."; else git commit -m "Perbarui anime mendatang dan berita" && git push; fi
+      - name: Tandai gagal jika kedua bagian gagal
+        if: steps.anime.outcome == 'failure' && steps.lain.outcome == 'failure'
+        run: |
+          echo "Kedua bagian gagal. Lihat log langkah sebelumnya."
+          exit 1

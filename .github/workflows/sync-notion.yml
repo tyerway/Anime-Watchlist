@@ -38,7 +38,7 @@ jobs:
       - name: Siapkan folder situs
         run: |
           mkdir dist
-          cp index.html daftar.html anime.html tambah.html mendatang.html koleksi.html app.js koleksi.js tema.js style.css koleksi.css config.js data.js mendatang.js dist/
+          cp index.html daftar.html anime.html tambah.html mendatang.html koleksi.html app.js koleksi.js tema.js style.css koleksi.css config.js data.js mendatang.js mendatang-lain.js dist/
 
       - uses: actions/configure-pages@v5
 
