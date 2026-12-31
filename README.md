@@ -204,7 +204,7 @@ File terkait: `tema.js` (logika dan panel), `style.css` (warna mode terang), dan
 
 ## Anime mendatang dan berita anime
 
-Di beranda (filter Anime atau Semua) ada dua rak di paling bawah: **Anime mendatang** (anime Jepang yang tayang dalam 5 bulan ke depan, sumber AniList; judul yang sudah ada di watchlist-mu disembunyikan) dan **Berita anime** (10 judul terbaru dari Anime News Network, klik untuk membuka beritanya di tab baru; berbahasa Inggris). Rak ini tidak muncul di filter Film dan Game.
+Di beranda (filter Anime atau Semua) ada dua rak di paling bawah: **Anime mendatang** (anime Jepang yang tayang dalam sekitar 8 bulan ke depan, sumber AniList; 20 yang terdekat tampil di beranda, tombol **Lihat semua** membuka halaman `mendatang.html` berisi daftar lengkap per bulan dengan kolom cari; judul yang sudah ada di watchlist-mu disembunyikan di beranda dan diberi tanda di halaman lengkap) dan **Berita anime** (10 judul terbaru dari Anime News Network, klik untuk membuka beritanya di tab baru; berbahasa Inggris). Rak ini tidak muncul di filter Film dan Game.
 
 Datanya disimpan di `mendatang.js`, dibuat otomatis oleh workflow **Anime mendatang dan berita** (tiap 6 jam, tanpa kunci API). Workflow ini menyimpan hasilnya langsung ke repo, jadi:
 

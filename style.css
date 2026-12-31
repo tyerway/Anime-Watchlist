@@ -303,3 +303,8 @@ button.tick:disabled { cursor: progress; opacity: .6; }
 .berita a:hover { border-color: var(--aksen); }
 .berita .bt { font-weight: 600; line-height: 1.35; }
 .berita .bm { color: var(--muted); font-size: .8rem; }
+.grid-md { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 20px 16px; }
+.grid-md .mini { width: auto; }
+.bulan { padding-bottom: 28px; }
+.bulan h2 { margin: 8px 0 14px; font-size: 1.25rem; letter-spacing: -.01em; text-transform: capitalize; }
+.mini .di-list { color: var(--aksen-link); font-weight: 600; }

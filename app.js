@@ -396,8 +396,8 @@
         const depan = (md.anime || []).filter((x) => !sudah.has(String(x.judul).toLowerCase()));
         if (depan.length) {
           bagian.push(h('section', { class: 'wrap shelf' },
-            h('div', { class: 'shelf-head' }, h('h2', {}, 'Anime mendatang'), h('span', { class: 'sumber', text: 'Sumber: AniList' })),
-            h('div', { class: 'strip' }, depan.map((x) =>
+            h('div', { class: 'shelf-head' }, h('h2', {}, 'Anime mendatang', h('small', { text: String(depan.length) })), h('a', { href: 'mendatang.html', text: 'Lihat semua' })),
+            h('div', { class: 'strip' }, depan.slice(0, 20).map((x) =>
               h('a', { class: 'mini', href: x.url, target: '_blank', rel: 'noopener noreferrer' },
                 poster({ judul: x.judul, cover: x.cover }),
                 h('b', { text: x.judul }),
@@ -882,6 +882,44 @@
         h('details', { class: 'panel' }, h('summary', { text: 'Tidak ketemu? Tambah manual' }), manual)));
   }
 
+  // ---------- Anime mendatang (daftar lengkap) ----------
+  function upcoming() {
+    const app = $('#app');
+    document.title = 'Anime mendatang | Watchlist';
+    const md = window.MENDATANG || {};
+    const semua = md.anime || [];
+    const punya = new Set(items().map((a) => a.judul.toLowerCase()));
+    const bulanF = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const hariF = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const tglLabel = (t) => (t.length > 7 ? hariF.format(new Date(t + 'T00:00:00Z')) : 'Tanggal belum pasti');
+    const q = h('input', { type: 'search', placeholder: 'Cari judul', 'aria-label': 'Cari judul' });
+    const out = h('div');
+    const info = h('p', { class: 'empty' });
+    app.append(h('section', { class: 'wrap page-head' }, h('h1', { text: 'Anime mendatang' })),
+      h('section', { class: 'wrap' },
+        h('div', { class: 'filters' }, h('div', { class: 'filter-row' }, q)),
+        h('div', { class: 'shelf-head' }, info, h('span', { class: 'sumber', text: 'Sumber: AniList' })),
+        out));
+    function gambar() {
+      const kata = q.value.trim().toLowerCase();
+      const cocok = semua.filter((x) => !kata || x.judul.toLowerCase().includes(kata));
+      const grup = new Map();
+      for (const x of cocok) { const k = x.tanggal.slice(0, 7); if (!grup.has(k)) grup.set(k, []); grup.get(k).push(x); }
+      info.textContent = semua.length ? `${cocok.length} dari ${semua.length} judul` : 'Daftar belum terisi. Jalankan workflow "Anime mendatang dan berita" di GitHub Actions.';
+      out.replaceChildren(...[...grup].map(([k, daftar]) => h('section', { class: 'bulan' },
+        h('h2', { text: bulanF.format(new Date(k + '-01T00:00:00Z')) }),
+        h('div', { class: 'grid-md' }, daftar.map((x) =>
+          h('a', { class: 'mini', href: x.url, target: '_blank', rel: 'noopener noreferrer' },
+            poster({ judul: x.judul, cover: x.cover }),
+            h('b', { text: x.judul }),
+            h('span', { text: tglLabel(x.tanggal) }),
+            h('span', { text: [x.format, x.studio].filter(Boolean).join(' · ') }),
+            punya.has(x.judul.toLowerCase()) ? h('span', { class: 'di-list', text: 'Sudah di watchlist' }) : null))))));
+    }
+    q.addEventListener('input', gambar);
+    gambar();
+  }
+
   // ---------- Mulai ----------
   async function start() {
     header();
@@ -901,6 +939,7 @@
     else if (page === 'list') list();
     else if (page === 'detail') detail();
     else if (page === 'add') add();
+    else if (page === 'upcoming') upcoming();
   }
   start();
 })();
